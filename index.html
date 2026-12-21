@@ -414,7 +414,7 @@ const search=on=>{if($(".search").classList.contains("open")!==on)flip(on);$(".s
 $("#sb").onclick=()=>search(true);$("#sx").onclick=()=>search(false);$("#q").oninput=filter;$("#q").onkeydown=e=>{if(e.key==="Escape")search(false)};
 $("#more").onclick=()=>{const old=[...$("#grid").children].filter(c=>c.hidden);all=true;filter();if(!matchMedia("(prefers-reduced-motion:reduce)").matches)old.forEach((c,i)=>{c.style.animation="none";c.animate([{opacity:0,transform:"translateY(28px) scale(.94)"},{opacity:1,transform:"none"}],{duration:520,delay:i*80,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})})};$("#latest").onclick=()=>videos[0]?go(videos[0].id):open(YT);
 // Subscribe / unsubscribe (YouTube Data API). CLIENT_ID khali ho to button YouTube hi kholta hai.
-const CLIENT_ID="",CHANNEL="UCTpVQsKKQW0v3ulWVyOYcPA";
+const CLIENT_ID="950114423282-rjnm8b5it0iervruutvh6j62rgt291m7.apps.googleusercontent.com",CHANNEL="UCTpVQsKKQW0v3ulWVyOYcPA";
 const subs=$("#subs");let tok="",tokEnd=0,gis,busy=false;
 const paint=on=>{subs.childNodes[1].textContent=on?"Subscribed":"Subscribe";subs.classList.toggle("done",on);subs.title=on?"Click to unsubscribe":"";store.set("sub",on?"1":"")};
 if(CLIENT_ID){paint(!!store.get("sub"));document.head.append(Object.assign(document.createElement("script"),{src:"https://accounts.google.com/gsi/client",async:true,onload:()=>{
