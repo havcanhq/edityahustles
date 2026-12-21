@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin · EdityaHustles</title>
+<style>body{font:16px system-ui;background:#0d0e13;color:#fff;max-width:520px;margin:auto;padding:20px}input,select,button{box-sizing:border-box;width:100%;margin:6px 0;padding:11px;border-radius:8px;border:1px solid #282c39;background:#15171f;color:#fff;font:inherit}button{background:#2563eb;border:0;cursor:pointer}li{margin:12px 0}li button{width:auto;margin:4px 6px 0 0;padding:5px 12px}</style></head><body>
+<h1>Admin panel</h1>
+<form id="login"><input id="pw" type="password" placeholder="Admin password" required><button>Login</button></form>
+<div id="app" hidden><form id="f">
+<label>Video (sabse upar latest)<select name="video" id="video"></select></label>
+<label>Type<select name="type"><option value="pdf">PDF</option><option value="video">Video</option></select></label>
+<label>Price (₹)<input name="price" type="number" min="1" step="1" required></label>
+<label>PDF upload (20 MB tak)<input name="file" type="file" accept="application/pdf"></label>
+<label>Ya link (PDF link / unlisted YouTube video)<input name="url" type="url"></label>
+<button>Save</button></form><h2>Paid content</h2><ul id="list"></ul></div>
+<p id="msg" role="status"></p>
+<script>
+const $=s=>document.querySelector(s);let pw="",titles={};
+async function call(body){const r=await fetch("/api/admin",{method:body?"POST":"GET",body,headers:{Authorization:"Bearer "+encodeURIComponent(pw)}}),d=await r.json();if(!r.ok)throw Error(d.error);return d.products}
+const say=t=>$("#msg").textContent=t;
+function show(products){$("#list").replaceChildren(...Object.entries(products).map(([id,p])=>{const li=document.createElement("li");li.textContent=`${titles[id]||id} · ${p.type.toUpperCase()} · ₹${p.price} `;
+const b=Object.assign(document.createElement("button"),{textContent:"Remove",onclick:async()=>{if(!confirm("Remove karein?"))return;const f=new FormData();f.set("video",id);f.set("remove","1");try{show(await call(f));say("Removed")}catch(e){say(e.message)}}});li.append(b);return li}))}
+$("#login").onsubmit=async e=>{e.preventDefault();pw=$("#pw").value;try{const products=await call(),{videos=[]}=await(await fetch("/api/videos",{cache:"no-store"})).json();
+videos.forEach(v=>titles[v.id]=v.title);$("#video").replaceChildren(...videos.map(v=>new Option(v.title,v.id)));$("#login").hidden=true;$("#app").hidden=false;say("");show(products)}catch(x){say(x.message)}};
+$("#f").onsubmit=async e=>{e.preventDefault();say("Saving...");try{show(await call(new FormData(e.target)));e.target.reset();say("Saved. Site par 1 minute mein dikhega.")}catch(x){say(x.message)}};
+</script></body></html>
